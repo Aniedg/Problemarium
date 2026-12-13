@@ -46,8 +46,10 @@ function check(node: Node): void {
 }
 
 export async function init(config: SdkConfig): Promise<void> {
-	const origin = new URL(script.src).origin;
-	const apiURL = new URL(origin + "/fen-tool/api/");
+	const basePath = location.pathname.startsWith("/fen-tool") ? "/fen-tool/" : "/";
+	const apiURL = script?.src && !script.src.includes("/static/js/")
+		? new URL("api/", script.src)
+		: new URL(basePath + "api/", location.origin);
 	currentConfig = config;
 	document.head.appendChild(frame); // sounds funny but works
 	await new Promise<void>(resolve => {

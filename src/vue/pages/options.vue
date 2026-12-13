@@ -43,8 +43,8 @@
 							<div class="col">
 								<select v-model="store.board.bg" class="form-select" @change="updateBG">
 									<option :value="undefined">{{ $t("options.default") }}</option>
+									<option value="brown">Brown</option>
 									<option value="gray">{{ $t("options.gray") }}</option>
-									<option value="green">{{ $t("options.green") }}</option>
 									<option value="classic">{{ $t("options.classic") }}</option>
 								</select>
 							</div>
@@ -137,27 +137,11 @@
 				<Checkbox v-model="store.board.fullFEN" @change="toFEN">{{ $t("options.fullFEN") }}</Checkbox>
 			</div>
 		</div>
-		<div class="row gx-3 mb-2">
-			<label class="col-auto col-form-label" for="selLanguage">{{ $t("options.language") }}</label>
-			<div class="col-auto">
-				<select
-					id="selLanguage"
-					class="form-select flag"
-					:value="locale"
-					@change="setLocale(($event.target as HTMLSelectElement).value)"
-				>
-					<option v-for="l in locales" :key="l" :value="l">
-						{{ localeInfo[l].emoji }}&ensp;{{ localeInfo[l].name }}
-					</option>
-				</select>
-			</div>
-		</div>
 	</section>
 </template>
 
 <script setup lang="ts">
 	import { onMounted, shallowRef } from "vue";
-	import { useI18n } from "vue-i18n";
 
 	import { store, state } from "app/store";
 	import { redraw, updateBG, drawExport } from "app/view/render";
@@ -165,9 +149,6 @@
 	import { toFEN, updateSN } from "app/interface/squares";
 	import Checkbox from "@/components/checkbox.vue";
 	import InputNumber from "@/components/inputNumber.vue";
-	import { localeInfo, locales, setLocale } from "app/i18n";
-
-	const { locale } = useI18n();
 
 	const ready = shallowRef(false);
 	const TIMEOUT = 50;

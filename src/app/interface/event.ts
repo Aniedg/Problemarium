@@ -1,5 +1,5 @@
 import { Rotation } from "app/meta/enum";
-import { getRenderSize } from "app/store";
+import { getRenderSize, status } from "app/store";
 
 export type FederatedEvent = MouseEvent & TouchEvent;
 export type MixedEvent = Partial<Writeable<MouseEvent> & TouchEvent> & {
@@ -19,7 +19,11 @@ export function wrapEvent(event: MixedEvent): FederatedEvent {
 }
 
 export function getXY(event: FederatedEvent, element: HTMLElement): IPoint {
-	const { s, offset } = getRenderSize();
+	const isTp = element.id == "TP";
+	const { s, offset } = getRenderSize(
+		isTp ? element as HTMLCanvasElement : undefined,
+		isTp ? status.hor : undefined
+	);
 	const r = element.getBoundingClientRect();
 	const y = Math.floor((event.clientY - r.top - offset.y) / s);
 	const x = Math.floor((event.clientX - r.left - offset.x) / s);

@@ -244,16 +244,26 @@ function getCastle(check?: boolean): string {
 }
 
 function toSquares(check?: boolean): void {
-	const rawFEN = currentFEN.value;
+	const rawFEN = currentFEN.value.trim();
 	parseFullFEN(rawFEN);
-	const fen = normalizeSpaceRepresentation(rawFEN);
+	const boardPart = rawFEN.split(/\s+/)[0] || "";
+	const fen = normalizeSpaceRepresentation(boardPart);
 	const infer = inferDimension(fen);
 	const { w, h } = infer || store.board;
 	const values = parseFEN(fen, w, h);
 	callback.setOption?.({ w, h });
-	let changed = fen != rawFEN;
+	let changed = fen != boardPart;
+	const normalizeSAsKnight = Boolean(check) &&
+		!store.board.SN &&
+		values.some(v => v === "s" || v === "S" || v === "-s") &&
+		!values.some(v => /[ng]/i.test(v));
 	for(let i = 0; i < w * h; i++) {
-		squares[i].value = values[i];
+		let val = values[i];
+		if(normalizeSAsKnight && (val === "s" || val === "S" || val === "-s")) {
+			val = val.replace("s", "n").replace("S", "N");
+			changed = true;
+		}
+		squares[i].value = val;
 		changed = checkInput(squares[i]) || changed; // order matters
 	}
 	if(changed || check || !infer) toFEN();

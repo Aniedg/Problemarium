@@ -1,7 +1,7 @@
 {
-	"name": "fen-tool",
+	"name": "problemarium",
 	"version": "1.0.0",
-	"description": "Quick online tool for editing FEN.",
+	"description": "Local-first browser workspace for chess problem composers, built on FEN Tool.",
 	"keywords": [
 		"chess",
 		"Forsyth-Edwards Notation",
@@ -13,7 +13,7 @@
 	"type": "module",
 	"main": "index.js",
 	"scripts": {
-		"build": "rsbuild build",
+		"build": "gulp fa && rsbuild build",
 		"dev": "rsbuild dev",
 		"postinstall": "gulp",
 		"lint": "eslint src",
@@ -24,6 +24,7 @@
 		"@fortawesome/fontawesome-free": "^7.3.1",
 		"bootstrap": "^5.3.9",
 		"chess.js": "1.2.0",
+		"dexie": "^4.4.7",
 		"vue": "^3.5.47",
 		"vue-i18n": "^11.4.25",
 		"vue-slicksort": "^2.0.5",
@@ -54,6 +55,7 @@
 		"@types/gulp-load-plugins": "^0.0.37",
 		"@types/node": "^26.6.11",
 		"eslint": "^10.16.0",
+		"fake-indexeddb": "^6.2.9",
 		"globals": "^17.15.0",
 		"gulp": "^5.0.1",
 		"gulp-fontawesome": "^1.1.0",

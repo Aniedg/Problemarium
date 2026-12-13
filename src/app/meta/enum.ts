@@ -51,6 +51,7 @@ export enum TemplateRow {
 }
 
 export enum Background {
+	brown = "brown",
 	gray = "gray",
 	green = "green",
 	classic = "classic",

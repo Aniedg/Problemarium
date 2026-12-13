@@ -1,6 +1,6 @@
 import { reactive, watchEffect } from "vue";
 
-import { DEFAULT_BOARD_OPTIONS, getDimensions } from "./meta/option";
+import { DEFAULT_BOARD_OPTIONS, PALETTE_SIZE, getDimensions } from "./meta/option";
 import { cnvMain } from "./meta/el";
 import { env } from "./meta/env";
 import { deepAssign } from "./meta/clone";
@@ -108,7 +108,7 @@ export const STOCKFISH = {
 };
 const defaultState = {
 	split: false,
-	tab: 0,
+	tab: search.has("fen") ? 0 : 9,
 	compute: "py",
 	play: DEFAULT_PLAY_STATE,
 	popeye: {
@@ -239,8 +239,10 @@ export function getRenderSize(
 	horTemplate?: boolean,
 	requestWidth?: number
 ): RenderSizeInfo {
-	const { size, w } = store.board;
-	const { border, margin } = getDimensions(store.board, horTemplate);
+	const { w } = store.board;
+	const size = tp ? PALETTE_SIZE : store.board.size;
+	const opts = tp ? { ...store.board, size } : store.board;
+	const { border, margin } = getDimensions(opts, horTemplate);
 	const bSize = border.size;
 	const tSize = horTemplate ? BOARD_SIZE : TEMPLATE_SIZE;
 	const files = tp ? tSize : w;

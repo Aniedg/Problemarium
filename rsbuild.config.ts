@@ -78,7 +78,7 @@ export default defineConfig({
 	},
 	server: {
 		port: 3000,
-		base: "/fen-tool",
+		base: "/",
 		publicDir: {
 			name: "src/public",
 			copyOnBuild: true,
@@ -138,6 +138,8 @@ export default defineConfig({
 			{ from: "src/public/manifest.json", to: "." },
 			{ from: "x*/*.png", to: "assets", context: "src/public/assets" },
 			// Only precache the two most common resolution; see https://tinyurl.com/7rxv5f97
+			{ from: "src/public/favicon.ico", to: "." },
+			{ from: "src/public/assets/icon/icon.svg", to: "assets/icon" },
 			{ from: "src/public/assets/icon/icon-32.png", to: "assets/icon" },
 			{ from: "src/public/assets/icon/icon-192.png", to: "assets/icon" },
 		],

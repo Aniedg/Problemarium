@@ -3,7 +3,7 @@ import { store, state, noEditing, status } from "app/store";
 import { pushState, createSnapshot } from "app/interface/squares";
 import { drawBoard } from "./draw";
 import { loadAsset } from "./asset";
-import { getDimensions } from "app/meta/option";
+import { getDimensions, PALETTE_SIZE } from "app/meta/option";
 import { dpr } from "app/meta/dpr";
 import { animeSettings } from "./animation";
 import { emptyBoard } from "app/meta/fen";
@@ -27,9 +27,14 @@ function getExportDPR(): number {
 	return store.board.exHigh ? 2 : 1;
 }
 
+export const boardScale = { value: 1 };
+
 export async function load(): Promise<void> {
 	status.loading = true;
 	const tasks = [loadAsset("./assets", store.board, dpr)];
+	if(store.board.size != PALETTE_SIZE) {
+		tasks.push(loadAsset("./assets", { ...store.board, size: PALETTE_SIZE }, dpr));
+	}
 	const exDPR = getExportDPR();
 	if(dpr != exDPR) tasks.push(loadAsset("./assets", store.board, exDPR));
 	await Promise.all(tasks);
@@ -59,18 +64,19 @@ export function drawTemplate(except?: number[]): void {
 	const options = Object.assign(
 		{},
 		store.board,
+		{ size: PALETTE_SIZE },
 		status.hor ?
 			{ w: BOARD_SIZE, h: TEMPLATE_SIZE } :
 			{ w: TEMPLATE_SIZE, h: BOARD_SIZE }
 	);
 	const squares = getTemplate();
 	drawBoard(ctxTemplate, squares, options, dpr, false, status.hor);
-	const { size } = store.board;
+	const size = PALETTE_SIZE;
 	if(!noEditing()) {
 		drawBoard(ctxTempGhost, squares, options, dpr, true, status.hor);
 		if(status.selection) {
 			ctxTemplate.save();
-			const { offset } = getDimensions(store.board, status.hor);
+			const { offset } = getDimensions(options, status.hor);
 			ctxTemplate.lineWidth = size / SELECTION_WIDTH_FACTOR;
 			ctxTemplate.strokeStyle = "#0d6efd";
 			ctxTemplate.translate(offset.x, offset.y);
@@ -83,7 +89,7 @@ export function drawTemplate(except?: number[]): void {
 	} else {
 		const isRetro = state.play.mode == "retro";
 		ctxTemplate.save();
-		const { offset } = getDimensions(store.board, status.hor);
+		const { offset } = getDimensions(options, status.hor);
 		ctxTemplate.translate(offset.x, offset.y);
 
 		if(isRetro) drawEp(size);
@@ -158,7 +164,7 @@ function drawEpCore(x: number, y: number): void {
 }
 
 function drawSelectionCore(x: number, y: number): void {
-	const { size } = store.board;
+	const size = PALETTE_SIZE;
 	const unit = size / SELECTION_GRID;
 	if(status.hor) [x, y] = [y, x];
 	const offset = 0.5;
@@ -190,11 +196,12 @@ export async function draw(data?: string[]): Promise<void> {
 	if(data) cache.data = data;
 	else data = cache.data || createSnapshot();
 	const options = store.board;
-	drawBoard(ctxMain, data, options, dpr);
+	const s = boardScale.value;
+	drawBoard(ctxMain, data, options, dpr, false, undefined, s);
 	drawBoard(ctxHidden, data, options, getExportDPR());
 	updatePieceCount(data);
 	if(!status.dragging) {
-		drawBoard(ctxGhost, data, options, dpr, true);
+		drawBoard(ctxGhost, data, options, dpr, true, undefined, s);
 		pushState();
 	}
 	if(location.protocol.startsWith("http")) {
@@ -218,7 +225,7 @@ function updatePieceCount(data: string[]): void {
 
 export function drawEmpty(context: CanvasRenderingContext2D): void {
 	const { w, h } = store.board;
-	drawBoard(context, emptyBoard(w * h), store.board, dpr);
+	drawBoard(context, emptyBoard(w * h), store.board, dpr, false, undefined, boardScale.value);
 }
 
 export function getBlob(): Promise<Blob> {
@@ -235,7 +242,7 @@ export function updateBG(): void {
 export function redraw(): void {
 	draw();
 	drawTemplate();
-	if(store.project.length) redrawSDK();
+	redrawSDK();
 }
 
 export async function drawExport(): Promise<void> {

@@ -20,25 +20,27 @@ const [pieces, pieceCtx] = createCanvasAndCtx();
 export function drawBoard(
 	ctx: CanvasRenderingContext2D,
 	squares: string[], options: BoardOptions,
-	dpr: number, ghost?: boolean, isTemplate?: boolean
+	dpr: number, ghost?: boolean, isTemplate?: boolean, scale = 1
 ): void {
 	const info = getDimensions(options, isTemplate);
 	const assets = getAsset(options, dpr);
 	const context: DrawContext = { info, assets, options, dpr };
 	const classic = options.bg == "classic";
 
-	setupContext(ctx, context);
+	setupContext(ctx, context, scale);
 	if(!ghost) drawBackground(ctx, options);
 	ctx.restore();
 
-	setupContext(pieceCtx, context);
-	drawAllPieces(squares, context);
-	pieceCtx.restore();
+	if(assets) {
+		setupContext(pieceCtx, context, scale);
+		drawAllPieces(squares, context);
+		pieceCtx.restore();
 
-	if(classic && !ghost) drawGlow(ctx, pieces, context);
-	ctx.drawImage(pieces, 0, 0);
+		if(classic && !ghost) drawGlow(ctx, pieces, context);
+		ctx.drawImage(pieces, 0, 0);
+	}
 
-	ctx.scale(dpr, dpr);
+	ctx.scale(dpr * scale, dpr * scale);
 	const { w, h, offset, border, margin } = info;
 	if(isTemplate === undefined && options.coordinates) {
 		ctx.save();
@@ -50,14 +52,14 @@ export function drawBoard(
 }
 
 function setupContext(
-	ctx: CanvasRenderingContext2D, context: DrawContext
+	ctx: CanvasRenderingContext2D, context: DrawContext, scale = 1
 ): void {
-	const { dpr } = context;
+	const effDpr = context.dpr * scale;
 	const { w, h, offset } = context.info;
-	ctx.canvas.width = w * dpr;
-	ctx.canvas.height = h * dpr;
+	ctx.canvas.width = Math.round(w * effDpr);
+	ctx.canvas.height = Math.round(h * effDpr);
 	ctx.save();
-	ctx.scale(dpr, dpr);
+	ctx.scale(effDpr, effDpr);
 	ctx.translate(offset.x, offset.y);
 }
 
@@ -155,12 +157,14 @@ function drawBlank(
 function getBgColor(light: number, bg: Background | undefined): string {
 	if(bg == "classic") {
 		return "none";
+	} else if(bg == "brown") {
+		return light ? "#F0D9B5" : "#B58863";
 	} else if(bg == "gray") {
 		return light ? "#fff" : "#bbb";
 	} else if(bg == "green") {
 		return light ? "#EEEED2" : "#769656";
 	} else {
-		return light ? "#FFCE9E" : "#D18B47";
+		return light ? "#F0EDE3" : "#A3B49C";
 	}
 }
 

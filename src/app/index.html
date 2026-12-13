@@ -2,11 +2,12 @@
 <html lang="en">
 
 <head>
-	<title>FEN Tool</title>
+	<title>Problemarium</title>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="initial-scale=1.0, maximum-scale=1.0, width=device-width, user-scalable=no">
-	<meta name="description" content="Quick online tool for chess with features for composing problems and APIs.">
+	<meta name="description" content="Personal chess composition workspace with Popeye solver and version history.">
 	<link rel="icon" href="./favicon.ico" type="image/x-icon">
+	<link rel="icon" type="image/svg+xml" href="assets/icon/icon.svg">
 
 	<!-- Global site tag (gtag.js) - Google Analytics -->
 	<script async src="https://www.googletagmanager.com/gtag/js?id=G-NCH5HC15TN"></script>
@@ -24,8 +25,8 @@
 		// takes over; see tools/isolation.js
 		window.swAtLoad = "serviceWorker" in navigator && navigator.serviceWorker.controller ?
 			navigator.serviceWorker.controller.scriptURL : null;
-		if(isHttps && "serviceWorker" in navigator) {
-			navigator.serviceWorker.register("./sw.js", { scope: "/fen-tool/" });
+		if((isHttps || location.hostname === "localhost") && "serviceWorker" in navigator) {
+			navigator.serviceWorker.register("./sw.js");
 		}
 
 		// This needs to be added as quickly as possible to prevent glitches
@@ -42,10 +43,10 @@
 	<link rel="icon" type="image/png" sizes="32x32" href="assets/icon/icon-32.png">
 	<link rel="icon" type="image/png" sizes="16x16" href="assets/icon/icon-16.png">
 	<link rel='apple-touch-icon' sizes='192x192' href="assets/icon/icon-192.png">
-	<meta name="theme-color" content="#D18B47">
+	<meta name="theme-color" content="#2C5539">
 	<meta name="mobile-web-app-capable" content="yes">
 	<meta name="apple-mobile-web-app-capable" content="yes">
-	<meta name="apple-mobile-web-app-title" content="FEN Tool">
+	<meta name="apple-mobile-web-app-title" content="Problemarium">
 
 	<!-- iOS splash screens -->
 	<link rel="apple-touch-startup-image"

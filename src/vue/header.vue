@@ -1,31 +1,39 @@
 <template>
-	<header class="w-passive-100">
-		<div class="row gx-3 mb-1">
-			<div class="col mb-2" style="flex-basis: 15rem; flex-grow:1000;">
+	<header class="w-passive-100 mb-2">
+		<div class="d-flex flex-wrap align-items-center gap-2">
+			<div class="flex-grow-1" style="min-width: 220px;">
 				<input
 					v-model="currentFEN"
 					type="text"
-					class="form-control"
+					class="form-control p-mono"
 					:placeholder="$t('header.placeholder')"
+					aria-label="FEN position"
+					@input="onFenInput"
 					@change="FEN.update"
+					@keydown.enter="FEN.update"
 				>
 			</div>
-			<div v-cloak class="col ps-0 mb-2 text-end" style="white-space:nowrap; flex-basis:max-content;">
-				<label class="col-form-label pe-2" v-text="status.pieceCount"/>
-				<div v-if="status.envReady && env.canCopy" class="btn-group">
-					<button class="btn btn-secondary" :title="$t('common.copy')" @click="copy">
-						<i class="fa-solid fa-clipboard"/>
-					</button>
-					<button
-						v-if="env.canPaste"
-						class="btn btn-secondary"
-						:disabled="noEditing()"
-						:title="$t('common.paste')"
-						@click="paste"
-					>
-						<i class="fa-solid fa-paste"/>
-					</button>
-				</div>
+			<div v-cloak class="d-flex align-items-center gap-2 flex-shrink-0">
+				<span class="p-meta-tag fw-semibold p-mono" v-text="status.pieceCount"/>
+				<button
+					v-if="status.envReady && env.canCopy"
+					type="button"
+					class="p-btn p-btn-sm"
+					:title="$t('common.copy')"
+					@click="copy"
+				>
+					<i class="fa-regular fa-copy"/>
+				</button>
+				<button
+					v-if="status.envReady && env.canPaste"
+					type="button"
+					class="p-btn p-btn-sm"
+					:disabled="noEditing()"
+					:title="$t('common.paste')"
+					@click="paste"
+				>
+					<i class="fa-regular fa-paste"/>
+				</button>
 			</div>
 		</div>
 	</header>
@@ -36,6 +44,15 @@
 	import { env } from "app/meta/env";
 	import { currentFEN, setFEN, FEN } from "app/interface/squares";
 	import { readText } from "app/interface/copy";
+
+	function onFenInput(): void {
+		if(noEditing()) return;
+		const boardPart = currentFEN.value.trim().split(/\s+/)[0] || "";
+		const slashes = boardPart.match(/\//g)?.length ?? 0;
+		if(slashes >= 7) {
+			FEN.update();
+		}
+	}
 
 	function copy(): void {
 		gtag("event", "fen_copy");

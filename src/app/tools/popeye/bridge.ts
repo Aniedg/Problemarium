@@ -15,6 +15,7 @@ const INIT_MEMORY = 512;
  * and is not what this app is meant for.
  */
 const MAX_LINES = 3000;
+const MAX_SOLUTIONS = 100;
 
 /** Interval to flush the output message. */
 const OUTPUT_INTERVAL = 500;
@@ -36,6 +37,7 @@ let memory: number;
 let startTime: number;
 let interval: number;
 let outputCount: number;
+let solutionCount: number;
 
 function createWorker(): Worker {
 	if(worker) return worker;
@@ -71,6 +73,11 @@ function createWorker(): Worker {
 		} else {
 			updateShouldScroll();
 			if(typeof data.text == "string") {
+				if(/^\s{0,4}1\./.test(data.text) && ++solutionCount > MAX_SOLUTIONS) {
+					state.popeye.intOutput += `<br>${error("Output capped at 100 solutions.")}<br>`;
+					stop();
+					return;
+				}
 				let txt = escapeHtml(data.text);
 				if(txt.match(/\s+\d+\s+\([^)]+Time = [^)]+s\)/)) { // opti movenum
 					txt = `<span class="text-secondary">${txt}</span>`;
@@ -96,6 +103,7 @@ function start(): void {
 
 	const p = state.popeye;
 	outputCount = 0;
+	solutionCount = 0;
 	p.intOutput = "";
 	p.error = false;
 	p.running = true;

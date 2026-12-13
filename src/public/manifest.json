@@ -1,15 +1,20 @@
 {
-	"name": "FEN Tool",
-	"short_name": "FEN Tool",
-	"id": "/fen-tool",
-	"start_url": "/fen-tool",
-	"scope": "/fen-tool",
+	"name": "Problemarium",
+	"short_name": "Problemarium",
+	"id": "/",
+	"start_url": "/",
+	"scope": "/",
 	"display": "standalone",
-	"theme_color": "#D18B47",
-	"background_color": "#D18B47",
+	"theme_color": "#2C5539",
+	"background_color": "#F6F4EE",
 	"orientation": "natural",
-	"description": "Quick online tool for chess with features for composing problems and APIs.",
+	"description": "Personal chess composition workspace with Popeye solver and version history.",
 	"icons": [
+		{
+			"src": "assets/icon/icon.svg",
+			"type": "image/svg+xml",
+			"sizes": "any"
+		},
 		{
 			"src": "assets/icon/icon-512.png",
 			"type": "image/png",

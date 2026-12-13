@@ -7,6 +7,7 @@ import { initDrag } from "./interface/drag";
 import { init as initSDK } from "./api/sdk-base";
 import { moveHistory } from "./tools/play/play";
 import { Popeye } from "./tools/popeye/popeye";
+import { Workspace } from "./tools/library/workspace";
 import "./tools/popeye/bridge";
 import "./tools/stockfish";
 import "./tools/syzygy";
@@ -17,6 +18,7 @@ import { i18n, initLocale, t } from "./i18n";
 
 import "../../lib/bootstrap/bootstrap.scss";
 import "./style.scss";
+import "./problemarium.scss";
 import "../../build/css/all.min.css";
 
 initSDK({
@@ -32,9 +34,15 @@ document.addEventListener("mousedown", event => {
 }, false);
 
 addEventListener("keydown", e => {
-	if(!state.play.playing && !state.popeye.playing) return;
 	const el = document.activeElement?.nodeName.toLowerCase();
-	if(el == "input" || el == "textarea") return;
+	if(el == "input" || el == "textarea" || el == "select") return;
+	if((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z" && state.tab !== 9) {
+		e.preventDefault();
+		if(e.shiftKey) Workspace.redoBoard();
+		else Workspace.undoBoard();
+		return;
+	}
+	if(!state.play.playing && !state.popeye.playing) return;
 	const k = e.key;
 	if(k == "a" || k == "ArrowLeft") {
 		e.preventDefault();
@@ -60,6 +68,7 @@ initLocale();
 initSession();
 initLayout();
 initDrag();
+Workspace.init();
 
 watchEffect(() => {
 	document.body.classList.toggle("split", state.split);

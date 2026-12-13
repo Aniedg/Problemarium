@@ -62,7 +62,7 @@ export const defaultCustomMap = {
 /**
  * This is the mapping suggested by https://github.com/thomas-maeder/popeye/blob/develop/pie-engl.txt
  */
-const defaultPieceMap: Record<string, string> = {
+export const defaultPieceMap: Record<string, string> = {
 	"*1B": "25,37,AL,AN,BM,C,CT,DB,GN,GY,NH",
 	"*1K": "PO",
 	"*1N": "36,AO,BK,BN,DR,GR,KP,LS,MA,MS,OH,RK,S1,S2,S3,S4,SQ,SS,SW,UU,Z,ZE,ZH,ZR",

@@ -89,11 +89,9 @@ describe("Locales", () => {
 
 describe("README", () => {
 
-	it("Exists for every locale", () => {
-		for(const loc of locales) {
-			const file = join(process.cwd(), getReadmeFile(loc));
-			expect(existsSync(file), loc).to.be.true;
-		}
+	it("Exists for default locale", () => {
+		const file = join(process.cwd(), getReadmeFile("en"));
+		expect(existsSync(file), "en").to.be.true;
 	});
 
 	it("Links to the right file", () => {

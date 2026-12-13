@@ -3,9 +3,9 @@ import { nextTick } from "vue";
 import { deepAssign } from "app/meta/clone";
 import { cnvGhost, cnvMain, cnvSquares, cnvTemplate, cnvTempGhost } from "app/meta/el";
 import { SETTINGS_KEY, getRenderSize, search, state, status, store } from "app/store";
-import { draw, drawEmpty, drawTemplate, load } from "app/view/render";
+import { boardScale, draw, drawEmpty, drawTemplate, load } from "app/view/render";
 import { callback, container, createSquares, paste, pushState, setFEN, setSquareSize, createSnapshot, toFEN } from "./squares";
-import { getDimensions, sanitizeBorder } from "app/meta/option";
+import { getDimensions, PALETTE_SIZE, sanitizeBorder } from "app/meta/option";
 import { env } from "app/meta/env";
 import { dpr } from "app/meta/dpr";
 import { redrawSDK } from "app/api/sdk-base";
@@ -22,6 +22,14 @@ const EditZone = document.getElementById("EditZone") as HTMLDivElement;
 
 function bodyWidth(): number {
 	return document.body.clientWidth / (state.split ? 2 : 1);
+}
+
+function availableStageWidth(): number {
+	const stage = Zone.closest(".p-board-stage") as HTMLElement | null;
+	if(stage && stage.clientWidth > 0) {
+		return Math.max(240, stage.clientWidth - 40);
+	}
+	return bodyWidth();
 }
 
 // On mobile devices, canvas context might get recycled
@@ -51,22 +59,26 @@ export async function setOption(
 	changed.mode = newMode !== status.hor;
 	status.hor = newMode;
 
+	const prevScale = boardScale.value;
+	boardScale.value = computeBoardScale(options, margin, border, status.hor);
+	const scaleChanged = Math.abs(prevScale - boardScale.value) > 0.01;
+
 	const dimChange = changed.w || changed.h;
 	if(dimChange || force) createSquares();
 
 	const shouldUpdateAsset = force || changed.set || changed.size;
 	const shouldRedraw = shouldUpdateAsset || changed.border;
-	const shouldDrawBoard = shouldRedraw || dimChange;
+	const shouldDrawBoard = shouldRedraw || dimChange || scaleChanged;
 	const shouldDrawTemplate = shouldRedraw || changed.mode;
 
-	if(shouldDrawTemplate) setupTemplate(options.size, border.size, margin);
+	if(shouldDrawTemplate) setupTemplate(PALETTE_SIZE, border.size, margin);
 	if(shouldDrawBoard) setupBoard(w, h);
 	resize();
 
 	// Async parts
 	if(shouldUpdateAsset) {
 		await load();
-		if(store.project.length) redrawSDK();
+		redrawSDK();
 	}
 	if(shouldDrawBoard) draw();
 	if(shouldDrawTemplate) drawTemplate();
@@ -74,12 +86,30 @@ export async function setOption(
 	nextTick(resize); // Just in case; solves glitch in Popeye play mode
 }
 
+function computeBoardScale(
+	o: BoardOptions, margin: IPoint, border: Border, hor: boolean
+): number {
+	const stage = Zone.closest(".p-board-stage") as HTMLElement | null;
+	if(!stage || stage.clientWidth === 0) return 1;
+
+	const availW = availableStageWidth();
+	const availH = Math.max(300, window.innerHeight - 150);
+	const baseW = o.w * o.size + 2 * border.size + margin.x;
+	const baseH = o.h * o.size + 2 * border.size + margin.y;
+	const tpW = hor ? (BOARD_SIZE * PALETTE_SIZE + 2 * border.size) : 236;
+	const tpH = (hor ? TEMPLATE_SIZE : BOARD_SIZE) * PALETTE_SIZE + 2 * border.size;
+
+	const maxBoardW = Math.min(480, hor ? availW : availW - tpW - 40);
+	const maxBoardH = Math.min(480, hor ? availH - tpH - 36 : availH - 20);
+	return Math.max(0.6, Math.min(maxBoardW / baseW, maxBoardH / baseH, 1.35));
+}
+
 function getMode(o: BoardOptions, margin: IPoint, border: Border): boolean {
 	const rem = getREM();
 	const NUM_BORDERS = 4; // 2 for board, 2 for template
 	const SENSITIVITY = 0.2; // to prevent floating error
-	return bodyWidth() <
-		(o.w + TEMPLATE_SIZE) * o.size + margin.x +
+	return availableStageWidth() <
+		o.w * o.size + TEMPLATE_SIZE * PALETTE_SIZE + margin.x +
 		NUM_BORDERS * border.size +
 		(2 * X_GAP + SENSITIVITY) * rem;
 }
@@ -96,8 +126,8 @@ function setupTemplate(size: number, borderSize: number, margin: IPoint): void {
 }
 
 function setupBoard(w: number, h: number): void {
-	const bw = w * dpr;
-	const bh = h * dpr;
+	const bw = Math.round(w * dpr * boardScale.value);
+	const bh = Math.round(h * dpr * boardScale.value);
 	if(cnvMain.width !== bw || cnvMain.height !== bh) {
 		cnvSquares.width = cnvGhost.width = cnvMain.width = bw;
 		cnvSquares.height = cnvGhost.height = cnvMain.height = bh;
@@ -113,9 +143,12 @@ function setDimension(dim: Partial<BoardOptions>): void {
 }
 
 export function resize(): void {
-	Zone.style.maxWidth = `calc(${bodyWidth()}px + 1rem)`;
-	cnvMain.style.width = cnvMain.width / dpr + PX;
-	cnvTemplate.style.width = cnvTemplate.width / dpr + PX;
+	Zone.style.maxWidth = "100%";
+	cnvMain.style.width = Math.round(cnvMain.width / dpr) + PX;
+	cnvMain.style.height = Math.round(cnvMain.height / dpr) + PX;
+	cnvTemplate.style.width = Math.round(cnvTemplate.width / dpr) + PX;
+	cnvTemplate.style.height = Math.round(cnvTemplate.height / dpr) + PX;
+
 	const { w } = store.board;
 	const r = getRenderSize(undefined, undefined, BOARD_SIZE);
 	if(status.hor) {
@@ -129,13 +162,7 @@ export function resize(): void {
 	container.style.borderWidth = `${r.offset.y}px ${r.offset.r}px ${r.offset.b}px ${r.offset.x}px`;
 
 	const rem = getREM();
-	if(store.board.collapse) {
-		Zone.style.width = "120%"; // First we enlarge the whole thing, to correctly measure DragZone.
-		// Then we set the size by DragZone.
-		Zone.style.width = DragZone.clientWidth + 2 * X_GAP * rem + PX;
-	} else {
-		Zone.style.width = "unset";
-	}
+	Zone.style.width = "unset";
 
 	cnvGhost.style.width = cnvMain.clientWidth + PX;
 	cnvGhost.style.height = cnvMain.clientHeight + PX;

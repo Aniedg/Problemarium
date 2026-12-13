@@ -267,27 +267,30 @@ function handleGhost(
 function dragStart(event: FederatedEvent, square?: HTMLInputElement): void {
 	cancelSelection();
 	ghost.style.display = "block";
+	status.dragging = true;
 	if(square) {
 		square.value = "";
 		toFEN();
 	}
-	status.dragging = true;
 	dragMove(event);
 }
 
 function dragMove(event: FederatedEvent): void {
 	const { offset, s } = getRenderSize();
-	const { w, h, coordinates } = store.board;
+	const { w, h } = store.board;
 	const r = cnvMain.getBoundingClientRect();
-	const left = ghost == cnvTempGhost && coordinates && !status.hor ?
-		r.left + LABEL_MARGIN : r.left;
 	const y = Math.floor((event.clientY - r.top - offset.y) / s);
 	const x = Math.floor((event.clientX - r.left - offset.x) / s);
 	if(x !== sq.x || y !== sq.y) path = null;
 	const { scrollLeft, scrollTop } = document.documentElement;
 	if(inRange(x, y, w, h)) {
-		ghost.style.left = left + (x - sq.x) * s + scrollLeft + "px";
-		ghost.style.top = r.top + (y - sq.y) * s + scrollTop + "px";
+		const tpRender = ghost == cnvTempGhost ? getRenderSize(cnvTemplate, status.hor) : null;
+		const gs = tpRender ? tpRender.s : s;
+		const gox = tpRender ? tpRender.offset.x : offset.x;
+		const goy = tpRender ? tpRender.offset.y : offset.y;
+		const centerShift = (s - gs) / 2;
+		ghost.style.left = r.left + offset.x + x * s + centerShift - (sq.x * gs + gox) + scrollLeft + "px";
+		ghost.style.top = r.top + offset.y + y * s + centerShift - (sq.y * gs + goy) + scrollTop + "px";
 	} else {
 		ghost.style.left = event.clientX + scrollLeft + 1 - startPt.x + "px";
 		ghost.style.top = event.clientY + scrollTop - startPt.y + "px";

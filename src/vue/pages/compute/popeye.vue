@@ -3,64 +3,59 @@
 		<div v-show="!state.popeye.playing && !state.popeye.editMap">
 			<textarea
 				v-model="state.popeye.input"
-				class="form-control mb-2"
+				class="form-control p-mono mb-2"
+				style="font-size: 13px;"
 				rows="5"
 				:disabled="state.popeye.running"
 				:placeholder="placeholder"
 			/>
-			<div class="mb-3 row gx-2">
-				<div class="col">
-					<div class="w-passive-100">
+			<div class="mb-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+				<button
+					type="button"
+					class="p-btn p-btn-sm"
+					:disabled="state.popeye.running"
+					@click="Popeye.editMap"
+				>
+					<i class="fa-solid fa-pen-to-square"/>{{ $t("popeye.mapping") }}
+				</button>
+				<div class="d-flex align-items-center gap-2">
+					<button
+						v-if="!state.popeye.running && state.popeye.output"
+						type="button"
+						class="p-btn p-btn-sm"
+						:disabled="state.popeye.error"
+						@click="Popeye.play"
+					>
+						{{ $t("popeye.playSolution") }}
+					</button>
+					<template v-if="!state.popeye.running">
 						<button
+							v-if="state.play.playing || !state.popeye.input.trim()"
 							type="button"
-							class="btn btn-secondary"
-							:disabled="state.popeye.running"
-							style="overflow: hidden; white-space: nowrap; text-overflow: ellipsis; max-width: 100%;"
-							@click="Popeye.editMap"
+							class="p-btn p-btn-sm p-btn-primary"
+							disabled
+							:title="state.play.playing ? $t('popeye.exitPlayFirst') : $t('popeye.inputFirst')"
 						>
-							<i class="fa-solid fa-pen-to-square"/>&ensp;{{ $t("popeye.mapping") }}
+							<i class="fa-solid fa-play"/>{{ $t("popeye.run") }}
 						</button>
-					</div>
-				</div>
-				<div class="col-auto text-end">
-					<div class="btn-gap">
-						<button
-							v-if="!state.popeye.running && state.popeye.output"
-							type="button"
-							class="btn btn-secondary"
-							:disabled="state.popeye.error"
-							@click="Popeye.play"
-						>
-							{{ $t("popeye.playSolution") }}
-						</button>
-						<span v-if="!state.popeye.running">
-							<button
-								v-if="state.play.playing || !state.popeye.input.trim()"
-								type="button"
-								class="btn btn-primary disabled"
-								:title="state.play.playing ? $t('popeye.exitPlayFirst') : $t('popeye.inputFirst')"
-							>
-								<i class="fa-solid fa-play"/>&ensp;{{ $t("popeye.run") }}
-							</button>
-							<button
-								v-else
-								type="button"
-								class="btn btn-primary"
-								:title="$t('popeye.runTitle')"
-								@click="Popeye.run"
-							>
-								<i class="fa-solid fa-play"/>&ensp;{{ $t("popeye.run") }}
-							</button>
-						</span>
 						<button
 							v-else
 							type="button"
-							class="btn btn-secondary"
-							@click="Popeye.cancel"
+							class="p-btn p-btn-sm p-btn-primary"
+							:title="$t('popeye.runTitle')"
+							@click="Popeye.run"
 						>
-							<i class="fa-solid fa-stop"/>&ensp;{{ $t("common.cancel") }}
+							<i class="fa-solid fa-play"/>{{ $t("popeye.run") }}
 						</button>
-					</div>
+					</template>
+					<button
+						v-else
+						type="button"
+						class="p-btn p-btn-sm"
+						@click="Popeye.cancel"
+					>
+						<i class="fa-solid fa-stop"/>{{ $t("common.cancel") }}
+					</button>
 				</div>
 			</div>
 		</div>
@@ -133,23 +128,20 @@
 			</div>
 		</div>
 		<div
-			v-show="state.popeye.output && state.tab == 7"
+			v-show="state.popeye.output"
 			id="Output"
 			class="form-control"
 			@click="Popeye.step($event)"
 			v-html="state.popeye.output"
 		/>
-		<div class="mt-2 row">
-			<div class="col">
-				<a href="https://github.com/thomas-maeder/popeye/blob/master/py-engl.txt" target="_blank">
-					{{ $t("popeye.docs") }}
-				</a>
-			</div>
-			<div class="col text-end">
-				<CopyButton v-if="state.popeye.intOutput" :factory="Popeye.copyAPI" class="btn-secondary">
-					{{ $t("popeye.copyAPI") }}
-				</CopyButton>
-			</div>
+		<div class="mt-2 d-flex justify-content-between align-items-center gap-2">
+			<a
+				href="https://github.com/thomas-maeder/popeye/blob/master/py-engl.txt"
+				target="_blank"
+				class="p-btn p-btn-sm text-decoration-none"
+			>
+				<i class="fa-solid fa-book-open"/>{{ $t("popeye.docs") }}
+			</a>
 		</div>
 	</div>
 </template>
@@ -160,7 +152,6 @@
 
 	import { state } from "app/store";
 	import { Popeye } from "app/tools/popeye/popeye";
-	import CopyButton from "@/components/copyButton.vue";
 
 	const { t } = useI18n();
 

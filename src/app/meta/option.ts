@@ -3,6 +3,7 @@ import { BOARD_SIZE } from "./constants";
 import type { Background } from "./enum";
 
 export const DEFAULT_SIZE = 44;
+export const PALETTE_SIZE = 38;
 export const DEFAULT_SET = "1echecs";
 
 export const DEFAULT_BOARD_OPTIONS = {
