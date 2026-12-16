@@ -42,8 +42,19 @@ npm run lint     # Run ESLint
 
 Problemarium builds as a static site into `docs/` and can be deployed directly to Vercel (see `vercel.json`) or any static host.
 
-## Acknowledgements & License
+## Acknowledgements & Attribution
 
-- Built on [FEN Tool](https://github.com/MuTsunTsai/fen-tool) by Mu-Tsun Tsai (MIT License).
-- Integrates [Popeye](https://github.com/thomas-maeder/popeye), [Stockfish.js](https://github.com/nmrugg/stockfish.js), and [Lichess Syzygy Tablebase API](https://github.com/lichess-org/lila-tablebase).
-- Licensed under the [MIT License](LICENSE.md).
+Problemarium is a fork and extension of [FEN Tool](https://github.com/MuTsunTsai/fen-tool) by **Mu-Tsun Tsai** (MIT License).
+
+- **Inherited from FEN Tool:** Interactive orthodox and fairy-chess board engine, FFEN and YACPDB notation parsing, Popeye WebAssembly integration and solution playback, Stockfish and Syzygy integrations, Olive (`.olv`) / PGN parsing, and PDB/YACPDB lookup.
+- **Added by Problemarium:** Local-first personal composition library (IndexedDB via Dexie.js), collections, filtering, autosaved drafts, named checkpoints, side-by-side position and metadata comparison, and a dedicated composition workspace UI.
+
+Third-party projects used or integrated:
+- [FEN Tool](https://github.com/MuTsunTsai/fen-tool) by Mu-Tsun Tsai (MIT)
+- [Popeye](https://github.com/thomas-maeder/popeye) by Thomas Maeder and contributors (GPL)
+- [Stockfish](https://github.com/official-stockfish/Stockfish) and [Stockfish.js](https://github.com/nmrugg/stockfish.js) (GPL-3.0)
+- [Dexie.js](https://github.com/dexie/Dexie.js) (Apache-2.0), [chess.js](https://github.com/jhlywa/chess.js) (BSD-2-Clause), [Font Awesome Free](https://github.com/FortAwesome/Font-Awesome) (CC-BY-4.0 / SIL OFL-1.1 / MIT), and [Lichess Syzygy Tablebase API](https://github.com/lichess-org/lila-tablebase)
+
+## License
+
+Problemarium's application code is licensed under the [MIT License](LICENSE.md). See [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) for full third-party license details, GPL binary-redistribution notes, and asset verification status.

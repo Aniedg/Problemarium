@@ -24,13 +24,34 @@
 				<div class="row g-2">
 					<div class="col-6">
 						<label class="form-label mb-1 fw-semibold">{{ pt("stipulation") }}</label>
-						<input
-							:value="activeComposition.stipulation"
-							type="text"
-							class="form-control"
-							placeholder="#2, h#3..."
-							@change="onMetaText('stipulation', $event)"
-						>
+						<div class="d-flex gap-1">
+							<input
+								:value="activeComposition.stipulation"
+								type="text"
+								list="p-stip-presets"
+								class="form-control"
+								placeholder="#2, h#3..."
+								@change="onStipulationInput(($event.target as HTMLInputElement).value)"
+							>
+							<select
+								:value="''"
+								class="form-select flex-shrink-0"
+								style="width: 34px; padding-left: 0; padding-right: 1.4rem;"
+								title="Insert common stipulation"
+								aria-label="Common stipulation presets"
+								@change="onPresetPick($event)"
+							>
+								<option value="" disabled/>
+								<option v-for="p in COMMON_STIPULATIONS" :key="p.value" :value="p.value">
+									{{ p.label }}
+								</option>
+							</select>
+						</div>
+						<datalist id="p-stip-presets">
+							<option v-for="p in COMMON_STIPULATIONS" :key="p.value" :value="p.value">
+								{{ p.label }}
+							</option>
+						</datalist>
 					</div>
 					<div class="col-6">
 						<label class="form-label mb-1 fw-semibold">{{ pt("status") }}</label>
@@ -44,6 +65,9 @@
 							<option value="final">{{ pt("final") }}</option>
 							<option value="published">{{ pt("published") }}</option>
 						</select>
+					</div>
+					<div class="col-12 p-meta-tag">
+						{{ describeStipulation(activeComposition.stipulation) }}
 					</div>
 				</div>
 				<div>
@@ -152,6 +176,11 @@
 
 	import { state } from "app/store";
 	import { pt } from "app/tools/library/i18n";
+	import {
+		COMMON_STIPULATIONS,
+		describeStipulation,
+		syncStipulationToPopeyeInput,
+	} from "app/tools/library/stipulation";
 	import { activeComposition, Workspace, workspace } from "app/tools/library/workspace";
 	import PopeyePanel from "../compute/popeye.vue";
 	import StockfishPanel from "../compute/stockfish.vue";
@@ -178,6 +207,20 @@
 		if(!activeComposition.value) return;
 		const val = (event.target as HTMLSelectElement).value;
 		Workspace.updateMeta(activeComposition.value.id, { folderId: val || null });
+	}
+
+	function onStipulationInput(value: string): void {
+		if(!activeComposition.value) return;
+		const trimmed = value.trim();
+		state.popeye.input = syncStipulationToPopeyeInput(state.popeye.input, trimmed);
+		Workspace.updateMeta(activeComposition.value.id, { stipulation: trimmed });
+	}
+
+	function onPresetPick(event: Event): void {
+		const sel = event.target as HTMLSelectElement;
+		if(!sel.value) return;
+		onStipulationInput(sel.value);
+		sel.value = "";
 	}
 
 	function onMetaText(field: "stipulation" | "notes", event: Event): void {

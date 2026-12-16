@@ -24,12 +24,17 @@
 
 		<template v-if="activeComposition">
 			<!-- Current Working Draft -->
-			<div class="pb-2 mb-3 border-bottom d-flex justify-content-between align-items-center">
-				<span class="fw-semibold" style="font-size: 0.9rem;">{{ pt("workingDraft") }}</span>
-				<span class="p-meta-tag">{{ draftStatusText }}</span>
+			<div class="pb-2 mb-2 border-bottom">
+				<div class="d-flex justify-content-between align-items-center">
+					<span class="fw-semibold" style="font-size: 0.9rem;">{{ pt("workingDraft") }}</span>
+					<span class="p-meta-tag">{{ draftStatusText }}</span>
+				</div>
+				<div class="p-meta-tag mt-1">
+					Changes save automatically. Save a version to preserve a particular stage of your composition.
+				</div>
 			</div>
 
-			<!-- Save Checkpoint form -->
+			<!-- Save Version form -->
 			<form class="mb-3 pb-3 border-bottom" @submit.prevent="createCheckpoint">
 				<input
 					ref="labelEl"

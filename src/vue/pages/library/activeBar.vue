@@ -31,9 +31,12 @@
 				<span v-if="activeComposition.stipulation" class="p-meta-tag fw-semibold" style="color: var(--p-text);">
 					{{ activeComposition.stipulation }}
 				</span>
-				<span class="p-meta-tag d-none d-md-inline">
+				<span
+					class="p-meta-tag d-none d-md-inline"
+					title="All changes save automatically to your browser (IndexedDB)"
+				>
 					<template v-if="workspace.savingState === 'saving'">{{ pt("saving") }}</template>
-					<template v-else-if="workspace.savingState === 'saved'">{{ pt("saved") }}</template>
+					<template v-else>{{ pt("saved") }}</template>
 				</span>
 			</template>
 			<template v-else>

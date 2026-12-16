@@ -1,0 +1,14 @@
+--- a/stockfish-19.js
++++ b/stockfish-19.js
+@@ -1,3 +1,4 @@
++addEventListener("unhandledrejection", e=>{throw new Error(e.reason)});
+ /*!
+  * Stockfish.js 19 (c) 2026, Chess.com, LLC
+  * https://github.com/nmrugg/stockfish.js
+--- a/stockfish-19-single.js
++++ b/stockfish-19-single.js
+@@ -1,3 +1,4 @@
++addEventListener("unhandledrejection", e=>{throw new Error(e.reason)});
+ /*!
+  * Stockfish.js 19 (c) 2026, Chess.com, LLC
+  * https://github.com/nmrugg/stockfish.js

@@ -134,8 +134,16 @@ export default defineConfig({
 			},
 		},
 		copy: [
-			{ from: STOCKFISH_DIR, to: "modules/stockfish", globOptions: { ignore: ["**/*.md"] } },
+			{ from: STOCKFISH_DIR, to: "modules/stockfish" },
 			{ from: "src/public/manifest.json", to: "." },
+			{ from: "LICENSE.md", to: "." },
+			{ from: "THIRD_PARTY_LICENSES.md", to: "." },
+			{ from: "lib/popeye/LICENSE", to: "licenses/popeye-LICENSE.txt" },
+			{ from: "lib/popeye/README.md", to: "licenses/popeye-README.md" },
+			{ from: "lib/popeye/BUILD.md", to: "licenses/popeye-BUILD.md" },
+			{ from: "lib/stockfish/LICENSE", to: "licenses/stockfish-LICENSE.txt" },
+			{ from: "lib/stockfish/README.md", to: "licenses/stockfish-README.md" },
+			{ from: "lib/stockfish/stockfish-unhandledrejection.patch", to: "licenses/stockfish-unhandledrejection.patch" },
 			{ from: "x*/*.png", to: "assets", context: "src/public/assets" },
 			// Only precache the two most common resolution; see https://tinyurl.com/7rxv5f97
 			{ from: "src/public/favicon.ico", to: "." },

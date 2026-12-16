@@ -20,6 +20,13 @@ import {
 	getFairyMappingState,
 } from "app/tools/library/fairyCatalog";
 import { previewImportFile } from "app/tools/library/importWorkflow";
+import {
+	COMMON_STIPULATIONS,
+	describeStipulation,
+	extractStipulationFromPopeyeInput,
+	syncStipulationToPopeyeInput,
+} from "app/tools/library/stipulation";
+import { formatCompactSolution } from "app/tools/popeye/compactSolution";
 
 let dbCounter = 0;
 
@@ -511,5 +518,84 @@ stipulation: "#3"
 
 		expect(() => previewImportFile("bad.json", "{not-json", [])).to.throw();
 		expect(() => previewImportFile("empty.pgn", "not a pgn", [])).to.throw();
+	});
+
+	it("Provides stipulation presets, descriptions, and non-destructive Popeye input sync", () => {
+		expect(COMMON_STIPULATIONS.some(s => s.value === "#2")).to.equal(true);
+		expect(COMMON_STIPULATIONS.some(s => s.value === "h#2")).to.equal(true);
+		expect(describeStipulation("#2")).to.equal("Direct mate in 2");
+		expect(describeStipulation("h#2.5")).to.equal("Helpmate in 2.5");
+		expect(describeStipulation("s#3")).to.equal("Selfmate in 3");
+		expect(describeStipulation("ser-h#5")).to.equal("Series helpmate in 5");
+		expect(describeStipulation("dia4.0")).to.equal("Proof game (4.0 moves)");
+
+		const input = "Condition Circe\nStipulation #2\nTwin Move a1 b2\nOption Variation";
+		const updated = syncStipulationToPopeyeInput(input, "h#3");
+		expect(updated).to.include("Condition Circe");
+		expect(updated).to.include("Stipulation h#3");
+		expect(updated).to.include("Twin Move a1 b2");
+		expect(updated).to.include("Option Variation");
+		expect(extractStipulationFromPopeyeInput(updated)).to.equal("h#3");
+
+		const inserted = syncStipulationToPopeyeInput("Condition Madrasi", "s#2");
+		expect(inserted).to.equal("Stipulation s#2\nCondition Madrasi");
+	});
+
+	it("Formats direct mates, helpmates, selfmates, twins, and fairy solutions compactly and falls back safely", () => {
+		const mate2 = "Popeye wasm-32Bit v4.87 (512 MB)<br><br>   1.d2-d4 ! threat:<br>          2.Qb6-c5 #<br>      1...c4*d3 ep.<br>          2.Sd1*e3 #<br>      1...e4*d3 ep.<br>          2.Sd1*c3 #<br><br><br>solution finished. Time = 0.060 s<br><br><br>";
+		const r2 = formatCompactSolution(mate2);
+		expect(r2.ok).to.equal(true);
+		expect(r2.compact).to.include("1.d4!");
+		expect(r2.compact).to.include("(thr. 2.Qc5#)");
+		expect(r2.compact).to.include("1...cxd3 e.p. 2.Sxe3#");
+		expect(r2.raw).to.include("1.d2-d4 !");
+
+		const helpmate = "Popeye wasm-32Bit v4.87 (512 MB)<br><br>  1.Bd8-f6 Ba3-b2   2.0-0 e5*f6   3.Kg8-h8 f6-f7 #<br><br>  1.Ke2-f3 Rh8-f8 +   2.Kf3-g4 Rf8-f4 +   3.Kg4-h5 Rf4-h4 #<br><br>solution finished. Time = 1.008 s<br><br><br>";
+		const rh = formatCompactSolution(helpmate);
+		expect(rh.ok).to.equal(true);
+		expect(rh.compact).to.include("1.Bf6 Bb2 2.0-0 exf6 3.Kh8 f7#");
+		expect(rh.compact).to.include("1.Kf3 Rf8+ 2.Kg4 Rf4+ 3.Kh5 Rh4#");
+
+		const twinSelfmate = "Popeye wasm-32Bit v4.87 (512 MB)<br><br>a) <br><br>  1.h4-h3 Sg6-f4   2.h3*g2 Sf4-h5 #<br><br>b) wKe2--&gt;e1  s#2  <br><br>   1.0-0 ! zugzwang.<br>      1...h4-h3<br>          2.Bg2-h1<br>              2...h3-h2 #<br><br><br>solution finished. Time = 0.084 s<br><br><br>";
+		const rt = formatCompactSolution(twinSelfmate);
+		expect(rt.ok).to.equal(true);
+		expect(rt.compact).to.include("a)");
+		expect(rt.compact).to.include("b) wKe2-->e1 s#2");
+		expect(rt.compact).to.include("1.0-0! zz.");
+		expect(rt.compact).to.include("1...h3 2.Bh1 2...h2#");
+
+		const fairyTwin = "Popeye wasm-32Bit v4.87 (512 MB)<br><br>b) nPf2  <br><br>  1.nPf2-f1=nS f7-f8=Q   2.nSf1-d2 Qf8-a3 #<br><br>solution finished. Time = 0.068 s";
+		const rf = formatCompactSolution(fairyTwin);
+		expect(rf.ok).to.equal(true);
+		expect(rf.compact).to.include("1.nPf1=nS f8=Q 2.nSd2 Qa3#");
+
+		const unsupported = formatCompactSolution("Popeye wasm-32Bit v4.87 (512 MB)<br><br>Sorry, no solution found.<br><br>solution finished. Time = 0.010 s");
+		expect(unsupported.ok).to.equal(false);
+		expect(unsupported.reason).to.be.a("string");
+		expect(unsupported.compact).to.equal(unsupported.raw);
+	});
+
+	it("Autosaves draft changes and preserves data when switching between compositions", async () => {
+		const { service } = createTestService();
+		const a = await service.createComposition({
+			title: "Comp A",
+			snapshot: { fen: "8/8/8/8/8/2K5/8/k1R5", stipulation: "#2" },
+		});
+		const b = await service.createComposition({
+			title: "Comp B",
+			snapshot: { fen: "8/8/8/8/8/8/4K3/k6Q", stipulation: "#3" },
+		});
+
+		await service.autosaveDraft(a.id, {
+			...a.activeDraft,
+			fen: "8/8/8/8/8/2K5/1R6/k7",
+			stipulation: "#2",
+			popeyeInput: "Stipulation #2",
+		});
+
+		const reloadedA = await service.getComposition(a.id);
+		const reloadedB = await service.getComposition(b.id);
+		expect(reloadedA?.activeDraft.fen).to.equal("8/8/8/8/8/2K5/1R6/k7");
+		expect(reloadedB?.activeDraft.stipulation).to.equal("#3");
 	});
 });

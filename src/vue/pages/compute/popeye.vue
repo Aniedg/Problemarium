@@ -127,13 +127,64 @@
 				</button>
 			</div>
 		</div>
+		<div v-if="state.popeye.output && !state.popeye.running" class="p-tabs mb-2" role="tablist" aria-label="Solution view">
+			<button
+				type="button"
+				role="tab"
+				:aria-selected="effectiveView === 'raw'"
+				:class="{ active: effectiveView === 'raw' }"
+				@click="setView('raw')"
+			>
+				Raw
+			</button>
+			<button
+				type="button"
+				role="tab"
+				:aria-selected="effectiveView === 'compact'"
+				:class="{ active: effectiveView === 'compact' }"
+				@click="setView('compact')"
+			>
+				Compact
+			</button>
+			<button
+				type="button"
+				role="tab"
+				:aria-selected="effectiveView === 'interactive'"
+				:class="{ active: effectiveView === 'interactive' }"
+				:disabled="state.popeye.error"
+				@click="setView('interactive')"
+			>
+				Interactive
+			</button>
+		</div>
+
 		<div
-			v-show="state.popeye.output"
+			v-show="state.popeye.output && effectiveView !== 'compact'"
 			id="Output"
 			class="form-control"
 			@click="Popeye.step($event)"
 			v-html="state.popeye.output"
 		/>
+
+		<div v-if="state.popeye.output && effectiveView === 'compact'">
+			<div
+				v-if="!compactResult.ok && compactResult.reason"
+				class="p-meta-tag mb-1"
+				style="color: var(--p-danger);"
+			>
+				{{ compactResult.reason }}
+			</div>
+			<pre
+				class="form-control p-mono mb-0"
+				style="max-height: 280px; overflow-y: auto; font-size: 13px; white-space: pre-wrap;"
+			>{{ compactResult.compact }}</pre>
+			<div class="mt-2">
+				<CopyButton :factory="copyCompact" class="btn-secondary btn-sm">
+					Copy Compact Solution
+				</CopyButton>
+			</div>
+		</div>
+
 		<div class="mt-2 d-flex justify-content-between align-items-center gap-2">
 			<a
 				href="https://github.com/thomas-maeder/popeye/blob/master/py-engl.txt"
@@ -147,13 +198,37 @@
 </template>
 
 <script setup lang="ts">
-	import { computed } from "vue";
+	import { computed, ref } from "vue";
 	import { useI18n } from "vue-i18n";
 
 	import { state } from "app/store";
 	import { Popeye } from "app/tools/popeye/popeye";
+	import { formatCompactSolution } from "app/tools/popeye/compactSolution";
+	import CopyButton from "@/components/copyButton.vue";
 
 	const { t } = useI18n();
+	const viewMode = ref<"raw" | "compact">("raw");
+
+	const effectiveView = computed(() =>
+		state.popeye.playing ? "interactive" : viewMode.value
+	);
+
+	const compactResult = computed(() =>
+		formatCompactSolution(state.popeye.intOutput || state.popeye.output)
+	);
+
+	function setView(mode: "raw" | "compact" | "interactive"): void {
+		if(mode === "interactive") {
+			if(!state.popeye.playing && !state.popeye.error) Popeye.play();
+			return;
+		}
+		if(state.popeye.playing) Popeye.exit();
+		viewMode.value = mode;
+	}
+
+	function copyCompact(): string {
+		return compactResult.value.compact;
+	}
 
 	// The Popeye instructions themselves are not translated.
 	const placeholder = computed(() => t("popeye.example") + "\n=============\nStipulation #2\nOption Variation");

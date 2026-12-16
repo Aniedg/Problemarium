@@ -365,7 +365,8 @@ export const Workspace = {
 		nextTick(() => redrawSDK());
 	},
 
-	openScratchEditor(): void {
+	async openScratchEditor(): Promise<void> {
+		await flushAutosave();
 		if(state.popeye.playing) Popeye.exit();
 		workspace.activeCompositionId = null;
 		workspace.activeVersions = [];
@@ -446,6 +447,9 @@ export const Workspace = {
 	},
 
 	async openComposition(id: string, targetTab = 0): Promise<void> {
+		if(workspace.activeCompositionId && workspace.activeCompositionId !== id) {
+			await flushAutosave();
+		}
 		const comp = await LibraryService.getComposition(id);
 		if(!comp) return;
 
@@ -489,12 +493,17 @@ export const Workspace = {
 		id: string,
 		patch: Partial<Pick<LibraryComposition, "title" | "stipulation" | "authors" | "tags" | "notes" | "status" | "folderId">>
 	): Promise<void> {
+		workspace.savingState = "saving";
 		const updated = await LibraryService.updateCompositionMeta(id, patch);
 		if(updated) {
 			const idx = workspace.compositions.findIndex(c => c.id === id);
 			if(idx >= 0) workspace.compositions[idx] = updated;
+			workspace.lastSavedAt = updated.updatedAt;
 		}
+		workspace.savingState = "saved";
 	},
+
+	flushAutosave,
 
 	async saveCheckpoint(label: string, versionNotes = ""): Promise<CompositionVersion | undefined> {
 		const id = workspace.activeCompositionId;
